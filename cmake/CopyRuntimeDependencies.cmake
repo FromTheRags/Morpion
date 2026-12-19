@@ -15,13 +15,19 @@ if(DEFINED EXTRA_DLLS AND NOT EXTRA_DLLS STREQUAL "")
     endforeach()
 endif()
 
+if(POLICY CMP0207)
+    cmake_policy(SET CMP0207 NEW)
+endif()
+
 file(GET_RUNTIME_DEPENDENCIES
     EXECUTABLES "${EXECUTABLE}"
     LIBRARIES ${EXTRA_LIBRARIES}
     DIRECTORIES "${MINGW_BIN_DIR}"
     RESOLVED_DEPENDENCIES_VAR RUNTIME_DEPENDENCIES
     UNRESOLVED_DEPENDENCIES_VAR UNRESOLVED_DEPENDENCIES
-    POST_EXCLUDE_REGEXES ".*[/\\\\][Ww]indows[/\\\\][Ss]ystem32[/\\\\].*"
+    # API sets Windows (api-ms-win-crt-* pour UCRT, etc.) : DLL virtuelles fournies par le systeme
+    PRE_EXCLUDE_REGEXES "^[Aa][Pp][Ii]-[Mm][Ss]-.*" "^[Ee][Xx][Tt]-[Mm][Ss]-.*"
+    POST_EXCLUDE_REGEXES ".*[/\\\\][Ww][Ii][Nn][Dd][Oo][Ww][Ss][/\\\\][Ss][Yy][Ss][Tt][Ee][Mm]32[/\\\\].*"
 )
 
 if(UNRESOLVED_DEPENDENCIES)
