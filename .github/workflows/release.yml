@@ -14,7 +14,7 @@ permissions:
 jobs:
   build-linux:
     name: Build Linux Package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04 # glibc 2.35 : binaire compatible Ubuntu 22.04+, Debian 12+, Fedora 36+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,6 +39,15 @@ jobs:
           cp LICENSE OFL.txt README.md dist/morpion-linux/
           cd dist && tar -czvf ../morpion-linux-x86_64.tar.gz morpion-linux
 
+      - name: Smoke test Linux package (clean container, runtime libs only)
+        run: |
+          docker run --rm -v "$PWD/dist/morpion-linux:/app:ro" -w /app ubuntu:22.04 bash -c '
+            set -e
+            apt-get update -qq && apt-get install -y -qq libsdl1.2debian libsdl-ttf2.0-0 > /dev/null
+            if ldd ./morpion | grep "not found"; then echo "missing libraries"; exit 1; fi
+            SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 5 ./morpion || [ $? -eq 124 ]
+            echo "OK: morpion ran 5s without crashing"
+          '
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
