@@ -68,6 +68,11 @@ Source: "..\dist\morpion-windows\README.md"; DestDir: "{app}"; Flags: ignorevers
 Type: files; Name: "{group}\{#MyAppName}.lnk"
 Type: files; Name: "{group}\{#MyAppName} v*.lnk"
 
+[UninstallDelete]
+; Fichiers crees par le jeu au lancement (redirection stdout/stderr de SDL)
+Type: files; Name: "{app}\stdout.txt"
+Type: files; Name: "{app}\stderr.txt"
+
 [Icons]
 Name: "{group}\{#MyAppDisplayName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
