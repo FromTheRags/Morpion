@@ -2,16 +2,34 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Morpion"
-#define MyAppVersion "1.5"
 #define MyAppPublisher "FromTheRags"
 #define MyAppURL "https://github.com/FromTheRags/morpion"
 #define MyAppExeName "morpion.exe"
+
+; Version de l'application : tag git sans le "v" initial, passe par la CI
+; (ISCC /DMyAppVersion=1.0). Valeur par defaut pour une compilation locale.
+#ifndef MyAppVersion
+  #define MyAppVersion "dev"
+#endif
+
+; Version de SDL utilisee par cette branche (surchargeable : ISCC /DSdlVersion=...).
+#ifndef SdlVersion
+  #define SdlVersion "SDL 1.2"
+#endif
+
+; Libelle affiche dans les menus, ex. "Morpion v1.0 (SDL 1.2)"
+#define MyAppDisplayName MyAppName + " v" + MyAppVersion + " (" + SdlVersion + ")"
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application.
 AppId={{1BED98C0-355F-470E-BE61-D18DE3169719}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+AppVerName={#MyAppDisplayName}
+UninstallDisplayName={#MyAppDisplayName}
+; Installation pour l'utilisateur courant uniquement : aucune elevation UAC.
+; {autopf} -> %LOCALAPPDATA%\Programs, {group}/{autodesktop} -> profil utilisateur.
+PrivilegesRequired=lowest
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
@@ -41,8 +59,13 @@ Source: "..\dist\morpion-windows\LICENSE"; DestDir: "{app}"; Flags: ignoreversio
 Source: "..\dist\morpion-windows\OFL.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\morpion-windows\README.md"; DestDir: "{app}"; Flags: ignoreversion
 
+[InstallDelete]
+; Supprime le raccourci d'une version precedente (son nom contient l'ancienne version)
+Type: files; Name: "{group}\{#MyAppName}.lnk"
+Type: files; Name: "{group}\{#MyAppName} v*.lnk"
+
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{group}\{#MyAppDisplayName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
