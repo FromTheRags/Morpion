@@ -88,7 +88,7 @@ jobs:
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-          $version = '${{ github.ref_name }}' -replace '^-?v', ''
+          $version = '${{ github.ref_name }}' -replace '^-?v', '' -replace '-(legacy|sdl\d+)$', '' # v1.1-sdl3 -> 1.1
           & $iscc "/DMyAppVersion=$version" "/DSdlVersion=$env:SDL_VERSION" 'innosetup/morpion script.iss'
 
       - name: Upload Windows Portable Zip
