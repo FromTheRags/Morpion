@@ -55,13 +55,16 @@ jobs:
           cd dist && tar -czvf ../morpion-linux-x86_64.tar.gz morpion-linux
 
       - name: Smoke test Linux package (clean container, no SDL3 installed)
+        timeout-minutes: 10
         run: |
           docker run --rm -v "$PWD/dist/morpion-linux:/app:ro" -w /app ubuntu:22.04 bash -c '
             set -e
+            export DEBIAN_FRONTEND=noninteractive
             echo "--- before installing desktop libs:"; ldd ./morpion lib/*.so.0 | grep "not found" || true
             apt-get update -qq && apt-get install -y -qq libfreetype6 libharfbuzz0b > /dev/null
             if ldd ./morpion lib/*.so.0 | grep "not found"; then echo "missing libraries"; exit 1; fi
-            SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 5 ./morpion || [ $? -eq 124 ]
+            # SIGTERM => SDL_QUIT => ecran des credits qui attend un clic : SIGKILL 3 s apres (code 137)
+            SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout -k 3 5 ./morpion || { rc=$?; echo "exit code $rc"; [ $rc -eq 124 ] || [ $rc -eq 137 ]; }
             echo "OK: morpion ran 5s without crashing"
           '
 
