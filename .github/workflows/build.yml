@@ -9,7 +9,7 @@ on:
 jobs:
   build-linux:
     name: Linux (Ubuntu)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04 # glibc 2.35 : binaire compatible Ubuntu 22.04+, Debian 12+, Fedora 36+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,12 +44,13 @@ jobs:
           ldd build/morpion | awk '/libSDL3/ {print $3}' | xargs -r -I{} cp -L {} dist/morpion-linux/lib/
           test -f dist/morpion-linux/lib/libSDL3.so.0 && test -f dist/morpion-linux/lib/libSDL3_ttf.so.0
           patchelf --force-rpath --set-rpath '$ORIGIN/lib' dist/morpion-linux/morpion
+          patchelf --set-rpath '$ORIGIN' dist/morpion-linux/lib/libSDL3_ttf.so.0
           ls -l dist/morpion-linux/lib
           cd dist && tar -czvf ../morpion-linux-x86_64.tar.gz morpion-linux
 
       - name: Smoke test Linux package (clean container, no SDL3 installed)
         run: |
-          docker run --rm -v "$PWD/dist/morpion-linux:/app:ro" -w /app ubuntu:24.04 bash -c '
+          docker run --rm -v "$PWD/dist/morpion-linux:/app:ro" -w /app ubuntu:22.04 bash -c '
             set -e
             echo "--- before installing desktop libs:"; ldd ./morpion lib/*.so.0 | grep "not found" || true
             apt-get update -qq && apt-get install -y -qq libfreetype6 libharfbuzz0b > /dev/null

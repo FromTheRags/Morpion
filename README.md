@@ -279,7 +279,7 @@ The resulting installer executable `morpion-setup-v<version>-sdl<SDL version>.ex
 ## 🚀 GitHub Actions CI/CD
 
 Continuous Integration is set up via [GitHub Actions](.github/workflows/build.yml):
-- **Linux (`ubuntu-latest`)**: Compiles with GCC/Ninja, packages binary, assets and the SDL3 / SDL3_ttf shared libraries (in `lib/`, found through an `$ORIGIN/lib` RPATH) into a `.tar.gz` archive, smoke-tests it in a clean Ubuntu container, and uploads build artifacts. The prebuilt binary needs glibc 2.34+ (Ubuntu 22.04, Debian 12, Fedora 35 or newer) plus FreeType and HarfBuzz, which desktop distributions ship by default.
+- **Linux (`ubuntu-22.04`)**: Compiles with GCC/Ninja, packages binary, assets and the SDL3 / SDL3_ttf shared libraries (in `lib/`, found through an `$ORIGIN/lib` RPATH) into a `.tar.gz` archive, smoke-tests it in a clean Ubuntu container, and uploads build artifacts. The prebuilt binary needs glibc 2.35+ (Ubuntu 22.04, Debian 12, Fedora 36 or newer) plus FreeType and HarfBuzz, which desktop distributions ship by default.
 - **Windows (`windows-latest`)**: Compiles with MSYS2 MinGW-w64, generates both a portable `.zip` bundle and a full Windows installer (`.exe`) via Inno Setup, and uploads them as build artifacts.
 
 ---
