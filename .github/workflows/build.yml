@@ -25,7 +25,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build
+          sudo apt-get install -y cmake ninja-build patchelf
 
       - name: Configure CMake
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="${{ steps.sdl.outputs.prefix }}"
@@ -35,11 +35,28 @@ jobs:
 
       - name: Package Linux Artifact
         run: |
-          mkdir -p dist/morpion-linux
+          mkdir -p dist/morpion-linux/lib
           cp build/morpion dist/morpion-linux/
           cp -r assets dist/morpion-linux/
           cp LICENSE OFL.txt README.md dist/morpion-linux/
+          # SDL3 et SDL3_ttf sont absentes de la plupart des distributions : on les embarque
+          # dans lib/ et le binaire les cherche a cote de lui ($ORIGIN/lib).
+          ldd build/morpion | awk '/libSDL3/ {print $3}' | xargs -r -I{} cp -L {} dist/morpion-linux/lib/
+          test -f dist/morpion-linux/lib/libSDL3.so.0 && test -f dist/morpion-linux/lib/libSDL3_ttf.so.0
+          patchelf --force-rpath --set-rpath '$ORIGIN/lib' dist/morpion-linux/morpion
+          ls -l dist/morpion-linux/lib
           cd dist && tar -czvf ../morpion-linux-x86_64.tar.gz morpion-linux
+
+      - name: Smoke test Linux package (clean container, no SDL3 installed)
+        run: |
+          docker run --rm -v "$PWD/dist/morpion-linux:/app:ro" -w /app ubuntu:24.04 bash -c '
+            set -e
+            echo "--- before installing desktop libs:"; ldd ./morpion lib/*.so.0 | grep "not found" || true
+            apt-get update -qq && apt-get install -y -qq libfreetype6 libharfbuzz0b > /dev/null
+            if ldd ./morpion lib/*.so.0 | grep "not found"; then echo "missing libraries"; exit 1; fi
+            SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 5 ./morpion || [ $? -eq 124 ]
+            echo "OK: morpion ran 5s without crashing"
+          '
 
       - name: Upload Linux Build Artifact
         uses: actions/upload-artifact@v4
