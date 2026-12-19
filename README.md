@@ -279,7 +279,7 @@ copy build\Release\morpion.exe .\
 # Compile the installer
 iscc "innosetup/morpion script.iss"
 ```
-The resulting installer executable `morpion-setup-v1.5.exe` will be generated in the `dist/` directory.
+The resulting installer executable `morpion-setup-v<version>-sdl<SDL version>.exe` will be generated in the `dist/` directory (`morpion-setup-vdev-sdl1.2.exe` when built locally; CI passes `/DMyAppVersion` and `/DSdlVersion`). It installs per-user, without administrator rights.
 
 ---
 
