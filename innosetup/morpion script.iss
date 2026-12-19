@@ -12,13 +12,18 @@
   #define MyAppVersion "dev"
 #endif
 
-; Version de SDL utilisee par cette branche (surchargeable : ISCC /DSdlVersion=...).
+; Version de SDL : la CI passe la version reelle (ISCC /DSdlVersion=3.4.22).
+; Valeur par defaut (ou si la CI n'a rien trouve) : la branche majeure.
 #ifndef SdlVersion
-  #define SdlVersion "SDL 3"
+  #define SdlVersion "3"
+#endif
+#if SdlVersion == ""
+  #undef SdlVersion
+  #define SdlVersion "3"
 #endif
 
-; Libelle affiche dans les menus, ex. "Morpion v1.0 (SDL 3)"
-#define MyAppDisplayName MyAppName + " v" + MyAppVersion + " (" + SdlVersion + ")"
+; Libelle affiche dans les menus, ex. "Morpion v1.0 (SDL 3.4.22)"
+#define MyAppDisplayName MyAppName + " v" + MyAppVersion + " (SDL " + SdlVersion + ")"
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application.
@@ -37,7 +42,7 @@ AppUpdatesURL={#MyAppURL}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 OutputDir=..\dist
-OutputBaseFilename=morpion-setup-v{#MyAppVersion}
+OutputBaseFilename=morpion-setup-v{#MyAppVersion}-sdl{#SdlVersion}
 SetupIconFile=..\assets\morpion.ico
 Compression=lzma2/max
 SolidCompression=yes

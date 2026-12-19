@@ -59,14 +59,15 @@ jobs:
       - name: Setup MSYS2 MinGW-w64
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64 # sdl3-ttf n'est plus fourni pour MINGW64
           update: true
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-sdl3
-            mingw-w64-x86_64-sdl3-ttf
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-sdl3
+            mingw-w64-ucrt-x86_64-sdl3-ttf
 
       - name: Configure CMake
         shell: msys2 {0}
@@ -83,15 +84,16 @@ jobs:
           cp build/morpion.exe dist/morpion-windows/
           cp -r assets dist/morpion-windows/
           cp LICENSE OFL.txt README.md dist/morpion-windows/
-          cmake -DEXECUTABLE="$PWD/build/morpion.exe" -DDESTINATION="$PWD/dist/morpion-windows" -DMINGW_BIN_DIR=/mingw64/bin -P cmake/CopyRuntimeDependencies.cmake
+          cmake -DEXECUTABLE="$PWD/build/morpion.exe" -DDESTINATION="$PWD/dist/morpion-windows" -DMINGW_BIN_DIR=/ucrt64/bin -P cmake/CopyRuntimeDependencies.cmake
+          echo "SDL_VERSION=$(pkg-config --modversion sdl3)" >> "$GITHUB_ENV"
           cd dist && cmake -E tar cf ../morpion-windows-x64.zip --format=zip morpion-windows
 
       - name: Build Inno Setup Installer #Inclus par defaut sur le runner https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-          $version = (git describe --tags --always) -replace '^-?v', ''
-          & $iscc "/DMyAppVersion=$version" 'innosetup/morpion script.iss'
+          $version = (git describe --tags --abbrev=0) -replace '^-?v', ''
+          & $iscc "/DMyAppVersion=$version" "/DSdlVersion=$env:SDL_VERSION" 'innosetup/morpion script.iss'
 
       - name: Upload Windows Portable Artifact
         uses: actions/upload-artifact@v4
