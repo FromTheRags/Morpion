@@ -26,6 +26,7 @@ jobs:
           version: 3-latest
           version-sdl-ttf: 3-latest
           install-linux-dependencies: true
+          discriminator: ubuntu-22.04 # cache distinct : un SDL3 compile sur un Ubuntu plus recent exige une glibc plus recente
 
       - name: Install build tools
         run: |
